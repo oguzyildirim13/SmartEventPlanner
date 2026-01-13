@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Production
+build/
+dist/
+
+# Misc
+.DS_Store
+.env
+.npm
+*.log
+
+# Debug scripts
+debug_*.js
+verify_*.js
+reproduce_error.js
+test_fs.js
+seed_events.js
