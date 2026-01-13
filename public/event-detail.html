@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Etkinlik Detayı</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#135bec",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                        "card-light": "#ffffff",
+                        "card-dark": "#1a2233",
+                        "text-main-light": "#111318",
+                        "text-main-dark": "#ffffff",
+                        "text-secondary-light": "#616f89",
+                        "text-secondary-dark": "#9ca3af",
+                        "border-light": "#dbdfe6",
+                        "border-dark": "#2a3447",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Toast Animation */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+
+        .toast {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .toast.hiding {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark transition-colors duration-200">
+
+    <!-- Main Container: Wider for Desktop -->
+    <div
+        class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden pb-24 mx-auto max-w-6xl bg-background-light dark:bg-background-dark shadow-2xl md:my-8 md:rounded-3xl md:overflow-hidden">
+
+        <!-- Top Navigation Overlay -->
+        <div
+            class="absolute top-0 left-0 w-full z-10 p-4 flex justify-between items-center bg-gradient-to-b from-black/50 to-transparent">
+            <button onclick="history.back()"
+                class="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white/30 transition-colors">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </button>
+            <div class="flex gap-3">
+                <!-- Profile Dropdown Container -->
+                <div class="relative group">
+                    <button id="profile-btn"
+                        class="flex items-center justify-center w-10 h-10 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white/30 transition-colors">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                    <!-- Dropdown Menu -->
+                    <div id="profile-dropdown"
+                        class="hidden absolute top-12 right-0 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden z-50 origin-top-right transition-all">
+                        <div class="p-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-sm font-bold text-slate-900 dark:text-white">Etkinlik Sever</p>
+                            <p class="text-xs text-slate-500">info@smartevent.com</p>
+                        </div>
+                        <div class="p-1">
+                            <a href="profile.html"
+                                class="w-full text-left px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">person</span>
+                                Profilim
+                            </a>
+                            <a href="settings.html"
+                                class="w-full text-left px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">settings</span>
+                                Ayarlar
+                            </a>
+                        </div>
+                        <div class="p-1 border-t border-slate-100 dark:border-slate-700">
+                            <button onclick="logout()"
+                                class="w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">logout</span>
+                                Çıkış Yap
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hero Image -->
+        <div class="w-full h-80 md:h-96 relative">
+            <div id="event-image" class="absolute inset-0 bg-cover bg-center"
+                style='background-image: url("https://source.unsplash.com/random/800x600/?event");'></div>
+            <div
+                class="absolute inset-0 bg-gradient-to-t from-background-light dark:from-background-dark via-transparent to-transparent">
+            </div>
+        </div>
+
+        <!-- Main Content: 2-Column Grid on Desktop -->
+        <div class="px-5 md:px-10 -mt-12 relative z-0 grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            <!-- Left Column (Title & Key Info) -->
+            <div class="md:col-span-2 flex flex-col gap-6">
+                <!-- Header Info -->
+                <div class="flex flex-col gap-2">
+                    <div class="flex flex-wrap gap-2 mb-1">
+                        <span
+                            class="inline-flex items-center gap-1 rounded-full bg-primary/10 dark:bg-primary/20 px-3 py-1 text-xs font-semibold text-primary">
+                            <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+                            <span id="event-date-badge">--</span>
+                        </span>
+                        <span
+                            class="inline-flex items-center gap-1 rounded-full bg-orange-100 dark:bg-orange-900/30 px-3 py-1 text-xs font-semibold text-orange-600 dark:text-orange-400">
+                            <span class="material-symbols-outlined text-[14px]">local_activity</span>
+                            <span id="event-category">--</span>
+                        </span>
+                    </div>
+                    <h1 id="event-title"
+                        class="text-3xl md:text-4xl font-extrabold text-text-main-light dark:text-text-main-dark leading-tight tracking-tight">
+                        Yükleniyor...
+                    </h1>
+                    <div
+                        class="flex items-center gap-1 text-text-secondary-light dark:text-text-secondary-dark text-sm">
+                        <span class="material-symbols-outlined text-[18px]">location_on</span>
+                        <p id="event-location">--</p>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="flex flex-col gap-2">
+                    <h2 class="text-lg font-bold text-text-main-light dark:text-text-main-dark">Hakkında</h2>
+                    <p id="event-desc"
+                        class="text-text-secondary-light dark:text-text-secondary-dark text-base leading-relaxed">
+                        --
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Column (Sidebar: Organizer, Weather, Map, Attendees) -->
+            <div class="flex flex-col gap-4">
+                <!-- Organizer -->
+                <div
+                    class="flex items-center justify-between p-4 rounded-xl bg-card-light dark:bg-card-dark shadow-sm border border-border-light dark:border-border-dark">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl">
+                            <span id="creator-initial">?</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <p id="creator-name"
+                                class="text-sm font-bold text-text-main-light dark:text-text-main-dark">--
+                            </p>
+                            <p class="text-xs text-text-secondary-light dark:text-text-secondary-dark">Organizatör</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <div class="flex items-center gap-1 text-amber-500">
+                            <span class="material-symbols-outlined text-[18px] fill-current">star</span>
+                            <span class="text-sm font-bold text-text-main-light dark:text-text-main-dark">4.8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendees Preview -->
+                <div
+                    class="flex items-center justify-between p-4 rounded-xl bg-card-light dark:bg-card-dark shadow-sm border border-border-light dark:border-border-dark">
+                    <div class="flex -space-x-3 rtl:space-x-reverse">
+                        <!-- Dummy avatars -->
+                        <img class="w-9 h-9 border-2 border-white dark:border-background-dark rounded-full object-cover"
+                            src="https://i.pravatar.cc/150?u=1" alt="User">
+                        <img class="w-9 h-9 border-2 border-white dark:border-background-dark rounded-full object-cover"
+                            src="https://i.pravatar.cc/150?u=2" alt="User">
+                        <img class="w-9 h-9 border-2 border-white dark:border-background-dark rounded-full object-cover"
+                            src="https://i.pravatar.cc/150?u=3" alt="User">
+                        <div id="participant-count-badge"
+                            class="flex items-center justify-center w-9 h-9 text-xs font-medium text-white bg-primary border-2 border-white dark:border-background-dark rounded-full">
+                            +0
+                        </div>
+                    </div>
+                    <p class="text-sm text-text-secondary-light dark:text-text-secondary-dark">
+                        <span id="participant-text">Henüz kimse katılmadı</span>
+                    </p>
+                </div>
+
+                <!-- Info Grid: Weather & Location -->
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Weather Card -->
+                    <div
+                        class="bg-card-light dark:bg-card-dark rounded-xl p-4 border border-border-light dark:border-border-dark flex flex-col justify-between h-36">
+                        <div class="flex justify-between items-start">
+                            <div class="bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg text-primary">
+                                <span id="weather-icon" class="material-symbols-outlined text-[24px]">cloud</span>
+                            </div>
+                            <span id="weather-date"
+                                class="text-xs font-medium text-text-secondary-light dark:text-text-secondary-dark bg-background-light dark:bg-background-dark px-2 py-1 rounded">--</span>
+                        </div>
+                        <div>
+                            <p id="weather-temp"
+                                class="text-2xl font-bold text-text-main-light dark:text-text-main-dark">--
+                            </p>
+                            <p id="weather-desc"
+                                class="text-sm text-text-secondary-light dark:text-text-secondary-dark">
+                                Hava Durumu Yükleniyor...</p>
+                        </div>
+                    </div>
+
+                    <!-- Location Map Preview -->
+                    <div
+                        class="relative bg-card-light dark:bg-card-dark rounded-xl border border-border-light dark:border-border-dark h-36 overflow-hidden group">
+                        <div id="map-preview" class="w-full h-full z-0"></div>
+                        <div class="absolute inset-0 bg-black/10 pointer-events-none"></div>
+                        <div
+                            class="absolute bottom-3 left-3 bg-white/90 dark:bg-black/80 backdrop-blur-sm px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm z-10">
+                            <span class="material-symbols-outlined text-[14px] text-primary">map</span>
+                            <span class="text-xs font-bold text-text-main-light dark:text-text-main-dark">Harita</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spacer -->
+            <div class="h-10 md:hidden"></div>
+        </div>
+
+        <!-- Sticky Bottom Action Bar -->
+        <div
+            class="fixed bottom-0 left-0 right-0 p-4 bg-card-light dark:bg-card-dark border-t border-border-light dark:border-border-dark flex gap-3 items-center z-50 max-w-6xl mx-auto shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] md:rounded-b-3xl md:absolute">
+            <button
+                class="flex flex-col items-center justify-center h-12 w-16 rounded-xl text-text-secondary-light dark:text-text-secondary-dark hover:bg-background-light dark:hover:bg-background-dark transition-colors gap-1">
+                <span class="material-symbols-outlined text-[24px]">calendar_add_on</span>
+                <span class="text-[10px] font-medium">Takvim</span>
+            </button>
+            <button onclick="joinEvent()"
+                class="flex-1 h-12 bg-primary hover:bg-blue-700 active:bg-blue-800 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 transition-all flex items-center justify-center gap-2">
+                <span>Etkinliğe Katıl</span>
+                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2"></div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = urlParams.get('id');
+        let eventData = null;
+
+        if (!eventId) {
+            alert('Etkinlik bulunamadı.');
+            window.location.href = 'events.html';
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Dropdown Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const profileBtn = document.getElementById('profile-btn');
+            const profileDropdown = document.getElementById('profile-dropdown');
+
+            function toggleDropdown(btn, dropdown) {
+                const isHidden = dropdown.classList.contains('hidden');
+                profileDropdown.classList.add('hidden');
+
+                if (isHidden) {
+                    dropdown.classList.remove('hidden');
+                }
+            }
+
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleDropdown(profileBtn, profileDropdown);
+            });
+
+            document.addEventListener('click', () => {
+                profileDropdown.classList.add('hidden');
+            });
+
+            profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+        });
+
+        async function loadEventDetails() {
+            try {
+                const res = await fetch(`http://localhost:3000/api/events/${eventId}`);
+                if (!res.ok) throw new Error('Event not found');
+
+                eventData = await res.json();
+                renderEvent(eventData);
+                loadWeather(eventData.location_lat, eventData.location_lng, eventData.event_date);
+                initMap(eventData.location_lat, eventData.location_lng);
+
+            } catch (err) {
+                console.error(err);
+                showToast('Etkinlik detayları yüklenemedi.', 'error');
+            }
+        }
+
+        function renderEvent(event) {
+            document.getElementById('event-title').textContent = event.title;
+            document.getElementById('event-desc').textContent = event.description;
+            document.getElementById('event-location').textContent = event.location_name || 'Konum Belirtilmedi';
+            document.getElementById('event-category').textContent = event.category || 'Genel';
+            document.getElementById('creator-name').textContent = event.creator_name;
+            document.getElementById('creator-initial').textContent = event.creator_name.charAt(0).toUpperCase();
+
+            const date = new Date(event.event_date);
+            document.getElementById('event-date-badge').textContent = `${date.getDate()} ${date.toLocaleString('tr-TR', { month: 'long' })} • ${date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`;
+
+            // Image
+            const imageUrl = `https://picsum.photos/seed/${event.id}/800/600`;
+            document.getElementById('event-image').style.backgroundImage = `url('${imageUrl}')`;
+
+            // Participants
+            const count = event.participant_count || 0;
+            document.getElementById('participant-count-badge').textContent = `+${count}`;
+            document.getElementById('participant-text').textContent = count > 0 ? `${count} kişi katılıyor` : 'Henüz kimse katılmadı';
+        }
+
+        function initMap(lat, lng) {
+            if (!lat || !lng) {
+                document.getElementById('map-preview').innerHTML = '<div class="flex items-center justify-center h-full text-xs text-gray-500">Konum yok</div>';
+                return;
+            }
+            const map = L.map('map-preview', {
+                zoomControl: false,
+                dragging: false,
+                scrollWheelZoom: false
+            }).setView([lat, lng], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            L.marker([lat, lng]).addTo(map);
+        }
+
+        async function loadWeather(lat, lng, dateStr) {
+            if (!lat || !lng) {
+                document.getElementById('weather-desc').textContent = 'Konum yok';
+                document.getElementById('weather-temp').textContent = '--';
+                return;
+            }
+
+            // Open-Meteo API
+            const date = new Date(dateStr);
+            const formattedDate = date.toISOString().split('T')[0];
+
+            try {
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max,weathercode&timezone=auto&start_date=${formattedDate}&end_date=${formattedDate}`);
+                const data = await res.json();
+
+                if (res.ok && data.daily && data.daily.temperature_2m_max) {
+                    const temp = data.daily.temperature_2m_max[0];
+                    const code = data.daily.weathercode[0];
+
+                    document.getElementById('weather-temp').textContent = `${Math.round(temp)}°C`;
+                    document.getElementById('weather-date').textContent = date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+
+                    // Simple WMO code mapping
+                    let desc = 'Açık';
+                    let icon = 'sunny';
+                    if (code > 0 && code <= 3) { desc = 'Bulutlu'; icon = 'partly_cloudy_day'; }
+                    else if (code >= 45 && code <= 48) { desc = 'Sisli'; icon = 'foggy'; }
+                    else if (code >= 51 && code <= 67) { desc = 'Yağmurlu'; icon = 'rainy'; }
+                    else if (code >= 71) { desc = 'Karlı'; icon = 'ac_unit'; }
+
+                    document.getElementById('weather-desc').textContent = desc;
+                    document.getElementById('weather-icon').textContent = icon;
+                } else {
+                    // Handle out of range or other API errors
+                    console.warn('Weather data not available:', data);
+                    document.getElementById('weather-desc').textContent = 'Tahmin Yok';
+                    document.getElementById('weather-temp').textContent = '--';
+                    document.getElementById('weather-icon').textContent = 'cloud_off';
+                }
+            } catch (err) {
+                console.error('Weather error:', err);
+                document.getElementById('weather-desc').textContent = 'Hata';
+                document.getElementById('weather-temp').textContent = '--';
+            }
+        }
+
+        async function joinEvent() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showToast('Lütfen giriş yapın.', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`http://localhost:3000/api/events/${eventId}/join`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    showToast('Etkinliğe başarıyla katıldınız! 🎉', 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.message || 'Bir hata oluştu.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Sunucu hatası.', 'error');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            // Colors based on type
+            const bgClass = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            const icon = type === 'success' ? 'check_circle' : 'error';
+
+            toast.className = `toast flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-white ${bgClass} min-w-[300px]`;
+            toast.innerHTML = `
+                <span class="material-symbols-outlined">${icon}</span>
+                <span class="font-medium text-sm">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                toast.addEventListener('animationend', () => {
+                    toast.remove();
+                });
+            }, 3000);
+        }
+
+        loadEventDetails();
+    </script>
+</body>
+
+</html>

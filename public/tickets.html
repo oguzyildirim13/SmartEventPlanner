@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Etkinliklerim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#135bec",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            min-height: 100vh;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-50 antialiased overflow-x-hidden selection:bg-primary selection:text-white">
+
+    <!-- Main Container: Full Width for Desktop -->
+    <div
+        class="relative flex flex-col min-h-screen w-full pb-24 md:pb-0 max-w-7xl mx-auto bg-white dark:bg-[#101622] shadow-xl md:my-8 md:rounded-3xl md:overflow-hidden">
+
+        <!-- Header -->
+        <header
+            class="sticky top-0 z-30 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-transparent dark:border-white/5">
+            <div class="flex items-center gap-3">
+                <!-- Profile Dropdown Container -->
+                <div class="relative group">
+                    <button id="profile-btn"
+                        class="flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-slate-800 shadow-sm text-slate-700 dark:text-slate-200 hover:ring-2 hover:ring-primary/50 transition-all">
+                        <span class="material-symbols-outlined text-2xl">account_circle</span>
+                    </button>
+                    <!-- Dropdown Menu -->
+                    <div id="profile-dropdown"
+                        class="hidden absolute top-12 left-0 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden z-50 origin-top-left transition-all">
+                        <div class="p-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-sm font-bold text-slate-900 dark:text-white">Etkinlik Sever</p>
+                            <p class="text-xs text-slate-500">info@smartevent.com</p>
+                        </div>
+                        <div class="p-1">
+                            <a href="profile.html"
+                                class="w-full text-left px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">person</span>
+                                Profilim
+                            </a>
+                            <a href="settings.html"
+                                class="w-full text-left px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">settings</span>
+                                Ayarlar
+                            </a>
+                        </div>
+                        <div class="p-1 border-t border-slate-100 dark:border-slate-700">
+                            <button onclick="logout()"
+                                class="w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">logout</span>
+                                Çıkış Yap
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav Links -->
+                <nav class="hidden md:flex gap-6 ml-4">
+                    <a href="events.html"
+                        class="text-sm font-medium text-slate-600 hover:text-primary transition-colors">Anasayfa</a>
+                    <a href="events.html"
+                        class="text-sm font-medium text-slate-600 hover:text-primary transition-colors">Etkinlikler</a>
+                    <a href="#" class="text-sm font-bold text-primary">Biletlerim</a>
+                </nav>
+            </div>
+
+            <h1
+                class="text-xl font-bold tracking-tight text-slate-900 dark:text-white absolute left-1/2 transform -translate-x-1/2 md:static md:transform-none md:hidden">
+                Etkinliklerim</h1>
+
+            <div class="flex items-center gap-3">
+                <!-- Notification Dropdown Container -->
+                <div class="relative">
+                    <button id="notif-btn"
+                        class="relative flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-slate-800 shadow-sm text-slate-700 dark:text-slate-200 hover:text-primary dark:hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-[24px]">notifications</span>
+                        <span
+                            class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-slate-800"></span>
+                    </button>
+                    <!-- Dropdown Menu -->
+                    <div id="notif-dropdown"
+                        class="hidden absolute top-12 right-0 w-80 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden z-50 origin-top-right transition-all">
+                        <div
+                            class="p-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center">
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Bildirimler</h3>
+                            <button class="text-xs text-primary font-medium hover:underline">Tümünü Okundu
+                                İşaretle</button>
+                        </div>
+                        <div class="max-h-64 overflow-y-auto">
+                            <div
+                                class="p-3 border-b border-slate-50 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer">
+                                <div class="flex gap-3">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[18px]">confirmation_number</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">Biletin Hazır!
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-0.5">"Yapay Zeka Zirvesi" için biletin
+                                            oluşturuldu.</p>
+                                        <p class="text-[10px] text-slate-400 mt-1">2 saat önce</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="p-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer">
+                                <div class="flex gap-3">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[18px]">event</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-slate-800 dark:text-slate-200 font-medium">Yaklaşan
+                                            Etkinlik</p>
+                                        <p class="text-xs text-slate-500 mt-0.5">"Modern Sanat Sergisi" yarın başlıyor.
+                                        </p>
+                                        <p class="text-[10px] text-slate-400 mt-1">5 saat önce</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-2 border-t border-slate-100 dark:border-slate-700 text-center">
+                            <button class="text-xs text-slate-500 hover:text-primary transition-colors">Tüm bildirimleri
+                                gör</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="logout()"
+                    class="hidden md:flex items-center justify-center w-10 h-10 rounded-full bg-red-50 hover:bg-red-100 text-red-500 transition-colors"
+                    title="Çıkış Yap">
+                    <span class="material-symbols-outlined text-[24px]">logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="px-6 mt-4 flex gap-4 border-b border-slate-200 dark:border-slate-800">
+            <button onclick="switchTab('joined')" id="tab-joined"
+                class="pb-3 px-2 text-sm font-bold text-primary border-b-2 border-primary transition-colors">
+                Katıldıklarım
+            </button>
+            <button onclick="switchTab('created')" id="tab-created"
+                class="pb-3 px-2 text-sm font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 transition-colors">
+                Oluşturduklarım
+            </button>
+        </div>
+
+        <!-- Joined Events Section -->
+        <div id="section-joined" class="flex flex-col">
+            <div class="px-6 mt-6 mb-4 flex items-center justify-between max-w-7xl mx-auto w-full">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Katıldığım Etkinlikler</h3>
+            </div>
+            <div id="joined-container"
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-6 pb-8 max-w-7xl mx-auto w-full">
+                <!-- Dynamic events will be injected here -->
+                <div class="col-span-full text-center py-10 text-slate-500">Yükleniyor...</div>
+            </div>
+        </div>
+
+        <!-- Created Events Section -->
+        <div id="section-created" class="hidden flex-col">
+            <div class="px-6 mt-6 mb-4 flex items-center justify-between max-w-7xl mx-auto w-full">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Oluşturduğum Etkinlikler</h3>
+                <a href="create-event.html" class="text-primary text-sm font-semibold flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
+                    Yeni Oluştur
+                </a>
+            </div>
+            <div id="created-container"
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-6 pb-8 max-w-7xl mx-auto w-full">
+                <!-- Dynamic events will be injected here -->
+                <div class="col-span-full text-center py-10 text-slate-500">Yükleniyor...</div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation (Mobile Only - Hidden) -->
+        <nav
+            class="hidden md:hidden fixed bottom-0 left-0 w-full z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 pb-safe">
+            <!-- Mobile nav hidden for desktop-first feel -->
+        </nav>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'index.html';
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Dropdown Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const profileBtn = document.getElementById('profile-btn');
+            const profileDropdown = document.getElementById('profile-dropdown');
+            const notifBtn = document.getElementById('notif-btn');
+            const notifDropdown = document.getElementById('notif-dropdown');
+
+            function toggleDropdown(btn, dropdown) {
+                const isHidden = dropdown.classList.contains('hidden');
+                // Close all first
+                profileDropdown.classList.add('hidden');
+                notifDropdown.classList.add('hidden');
+
+                if (isHidden) {
+                    dropdown.classList.remove('hidden');
+                }
+            }
+
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleDropdown(profileBtn, profileDropdown);
+            });
+
+            notifBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleDropdown(notifBtn, notifDropdown);
+            });
+
+            // Close on click outside
+            document.addEventListener('click', () => {
+                profileDropdown.classList.add('hidden');
+                notifDropdown.classList.add('hidden');
+            });
+
+            // Prevent closing when clicking inside dropdown
+            profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+            notifDropdown.addEventListener('click', (e) => e.stopPropagation());
+        });
+
+        function switchTab(tab) {
+            const joinedSection = document.getElementById('section-joined');
+            const createdSection = document.getElementById('section-created');
+            const tabJoined = document.getElementById('tab-joined');
+            const tabCreated = document.getElementById('tab-created');
+
+            if (tab === 'joined') {
+                joinedSection.classList.remove('hidden');
+                joinedSection.classList.add('flex');
+                createdSection.classList.add('hidden');
+                createdSection.classList.remove('flex');
+
+                tabJoined.classList.add('text-primary', 'border-b-2', 'border-primary');
+                tabJoined.classList.remove('text-slate-500');
+                tabCreated.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                tabCreated.classList.add('text-slate-500');
+            } else {
+                createdSection.classList.remove('hidden');
+                createdSection.classList.add('flex');
+                joinedSection.classList.add('hidden');
+                joinedSection.classList.remove('flex');
+
+                tabCreated.classList.add('text-primary', 'border-b-2', 'border-primary');
+                tabCreated.classList.remove('text-slate-500');
+                tabJoined.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                tabJoined.classList.add('text-slate-500');
+            }
+        }
+
+        function renderEventCard(event, type) {
+            const date = new Date(event.event_date);
+            const month = date.toLocaleString('tr-TR', { month: 'short' });
+            const day = date.getDate();
+            const time = date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            const imageUrl = `https://picsum.photos/seed/${event.id}/500/300`;
+
+            const badge = type === 'joined'
+                ? '<div class="absolute top-3 right-3 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-md shadow-md">KATILDIN</div>'
+                : '<div class="absolute top-3 right-3 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-md shadow-md">OLUŞTURDUN</div>';
+
+            return `
+            <div class="group relative flex flex-col bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50 overflow-hidden active:scale-[0.99] transition-all duration-200 cursor-pointer hover:shadow-md" onclick="location.href='event-detail.html?id=${event.id}'">
+                <div class="relative h-48 w-full">
+                    <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style='background-image: url("${imageUrl}");'></div>
+                    <div class="absolute top-3 left-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-3 py-1.5 rounded-lg flex flex-col items-center shadow-lg border border-slate-200 dark:border-slate-700">
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">${month}</span>
+                        <span class="text-xl font-bold text-primary leading-none">${day}</span>
+                    </div>
+                    ${badge}
+                </div>
+                <div class="p-4 flex flex-col gap-2 flex-1">
+                    <div class="flex items-start justify-between">
+                        <h4 class="text-lg font-bold text-slate-900 dark:text-white leading-tight line-clamp-2">${event.title}</h4>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400 mt-auto pt-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px] text-primary">schedule</span>
+                            <span>${time}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px] text-primary">location_on</span>
+                            <span class="line-clamp-1">${event.location_name || 'Konum Belirtilmedi'}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        async function loadEvents() {
+            try {
+                // Fetch Joined
+                const joinedRes = await fetch('http://localhost:3000/api/events/joined', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const joinedEvents = await joinedRes.json();
+                const joinedContainer = document.getElementById('joined-container');
+
+                if (joinedEvents.length > 0) {
+                    joinedContainer.innerHTML = joinedEvents.map(e => renderEventCard(e, 'joined')).join('');
+                } else {
+                    joinedContainer.innerHTML = `
+                        <div class="col-span-full flex flex-col items-center justify-center py-20 text-slate-500 gap-4">
+                            <span class="material-symbols-outlined text-6xl text-slate-300">confirmation_number</span>
+                            <p class="text-lg">Henüz bir etkinliğe katılmadınız.</p>
+                            <a href="events.html" class="text-primary font-bold hover:underline">Etkinlikleri Keşfet</a>
+                        </div>
+                    `;
+                }
+
+                // Fetch Created
+                const createdRes = await fetch('http://localhost:3000/api/events/created', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const createdEvents = await createdRes.json();
+                const createdContainer = document.getElementById('created-container');
+
+                if (createdEvents.length > 0) {
+                    createdContainer.innerHTML = createdEvents.map(e => renderEventCard(e, 'created')).join('');
+                } else {
+                    createdContainer.innerHTML = `
+                        <div class="col-span-full flex flex-col items-center justify-center py-20 text-slate-500 gap-4">
+                            <span class="material-symbols-outlined text-6xl text-slate-300">add_circle</span>
+                            <p class="text-lg">Henüz etkinlik oluşturmadınız.</p>
+                            <a href="create-event.html" class="text-primary font-bold hover:underline">İlk Etkinliğini Oluştur</a>
+                        </div>
+                    `;
+                }
+
+            } catch (err) {
+                console.error('Error loading events:', err);
+            }
+        }
+
+        loadEvents();
+    </script>
+</body>
+
+</html>

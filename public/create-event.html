@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Etkinlik Oluştur</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#135bec",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            min-height: 100vh;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-50 antialiased overflow-x-hidden selection:bg-primary selection:text-white">
+
+    <!-- Main Container: Full Width for Desktop -->
+    <div
+        class="relative flex flex-col min-h-screen w-full pb-24 md:pb-0 max-w-5xl mx-auto bg-white dark:bg-[#101622] shadow-xl md:my-8 md:rounded-3xl md:overflow-hidden">
+
+        <!-- Header -->
+        <header
+            class="sticky top-0 z-30 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md px-6 py-4 flex items-center justify-between border-b border-transparent dark:border-white/5">
+            <div class="flex items-center gap-3">
+                <button onclick="history.back()"
+                    class="flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-slate-800 shadow-sm text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                    <span class="material-symbols-outlined text-2xl">arrow_back</span>
+                </button>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Etkinlik Oluştur</h1>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Profile Dropdown Container -->
+                <div class="relative group">
+                    <button id="profile-btn"
+                        class="flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-slate-800 shadow-sm text-slate-700 dark:text-slate-200 hover:ring-2 hover:ring-primary/50 transition-all">
+                        <span class="material-symbols-outlined text-2xl">account_circle</span>
+                    </button>
+                    <!-- Dropdown Menu -->
+                    <div id="profile-dropdown"
+                        class="hidden absolute top-12 right-0 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden z-50 origin-top-right transition-all">
+                        <div class="p-3 border-b border-slate-100 dark:border-slate-700">
+                            <p class="text-sm font-bold text-slate-900 dark:text-white">Etkinlik Sever</p>
+                            <p class="text-xs text-slate-500">info@smartevent.com</p>
+                        </div>
+                        <div class="p-1">
+                            <a href="profile.html"
+                                class="w-full text-left px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">person</span>
+                                Profilim
+                            </a>
+                            <a href="settings.html"
+                                class="w-full text-left px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">settings</span>
+                                Ayarlar
+                            </a>
+                        </div>
+                        <div class="p-1 border-t border-slate-100 dark:border-slate-700">
+                            <button onclick="logout()"
+                                class="w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">logout</span>
+                                Çıkış Yap
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Form Content -->
+        <div class="p-6 md:p-10">
+            <form id="create-event-form" class="flex flex-col gap-8 max-w-3xl mx-auto">
+
+                <!-- Basic Info -->
+                <div class="flex flex-col gap-4">
+                    <h2
+                        class="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-2">
+                        Temel Bilgiler</h2>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="title" class="text-sm font-bold text-slate-700 dark:text-slate-300">Etkinlik
+                            Adı</label>
+                        <input type="text" id="title" required placeholder="Örn: Yaz Konseri"
+                            class="w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-3 text-sm focus:border-primary focus:ring-primary transition-shadow">
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="description"
+                            class="text-sm font-bold text-slate-700 dark:text-slate-300">Açıklama</label>
+                        <textarea id="description" rows="4" required placeholder="Etkinlik hakkında detaylar..."
+                            class="w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-3 text-sm focus:border-primary focus:ring-primary transition-shadow"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-2">
+                            <label for="category"
+                                class="text-sm font-bold text-slate-700 dark:text-slate-300">Kategori</label>
+                            <select id="category" required
+                                class="w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-3 text-sm focus:border-primary focus:ring-primary transition-shadow">
+                                <option value="Müzik">Müzik</option>
+                                <option value="Sanat">Sanat</option>
+                                <option value="Spor">Spor</option>
+                                <option value="Teknoloji">Teknoloji</option>
+                                <option value="Eğitim">Eğitim</option>
+                                <option value="Diğer">Diğer</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label for="date" class="text-sm font-bold text-slate-700 dark:text-slate-300">Tarih ve
+                                Saat</label>
+                            <input type="datetime-local" id="date" required
+                                class="w-full rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-3 text-sm focus:border-primary focus:ring-primary transition-shadow">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location -->
+                <div class="flex flex-col gap-4">
+                    <h2
+                        class="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700 pb-2">
+                        Konum</h2>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Konum Seçin</label>
+                        <div id="map" class="w-full h-64 rounded-xl border border-slate-200 dark:border-slate-700 z-0">
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Haritadan bir konuma tıklayarak seçin.</p>
+                        <input type="hidden" id="lat">
+                        <input type="hidden" id="lng">
+                        <input type="hidden" id="location_name">
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end pt-4">
+                    <button type="submit"
+                        class="bg-primary hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-primary/30 transition-transform active:scale-95 w-full md:w-auto">
+                        Etkinliği Oluştur
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        // Check auth
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'index.html';
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Dropdown Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const profileBtn = document.getElementById('profile-btn');
+            const profileDropdown = document.getElementById('profile-dropdown');
+
+            function toggleDropdown(btn, dropdown) {
+                const isHidden = dropdown.classList.contains('hidden');
+                profileDropdown.classList.add('hidden');
+
+                if (isHidden) {
+                    dropdown.classList.remove('hidden');
+                }
+            }
+
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleDropdown(profileBtn, profileDropdown);
+            });
+
+            document.addEventListener('click', () => {
+                profileDropdown.classList.add('hidden');
+            });
+
+            profileDropdown.addEventListener('click', (e) => e.stopPropagation());
+        });
+
+        // Map Logic
+        let map, marker;
+
+        function initMap() {
+            // Default to Istanbul
+            map = L.map('map').setView([41.0082, 28.9784], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+            map.on('click', async function (e) {
+                const { lat, lng } = e.latlng;
+
+                if (marker) {
+                    marker.setLatLng(e.latlng);
+                } else {
+                    marker = L.marker(e.latlng).addTo(map);
+                }
+
+                document.getElementById('lat').value = lat;
+                document.getElementById('lng').value = lng;
+
+                // Reverse Geocoding (Simple approximation or placeholder)
+                // In a real app, use a geocoding API. Here we just set a generic name or try to fetch if possible.
+                // For simplicity in this demo, we'll just say "Seçilen Konum" + coords
+                document.getElementById('location_name').value = `Konum (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+            });
+        }
+
+        initMap();
+
+        // Form Submit
+        document.getElementById('create-event-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const category = document.getElementById('category').value;
+            const date = document.getElementById('date').value;
+            const lat = document.getElementById('lat').value;
+            const lng = document.getElementById('lng').value;
+            const locationName = document.getElementById('location_name').value;
+
+            if (!lat || !lng) {
+                alert('Lütfen haritadan bir konum seçin.');
+                return;
+            }
+
+            try {
+                const res = await fetch('http://localhost:3000/api/events', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        title,
+                        description,
+                        category,
+                        event_date: date,
+                        location_name: locationName,
+                        location_lat: lat,
+                        location_lng: lng
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('Etkinlik başarıyla oluşturuldu!');
+                    window.location.href = 'events.html';
+                } else {
+                    alert(data.message || 'Bir hata oluştu.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Sunucu hatası.');
+            }
+        });
+    </script>
+</body>
+
+</html>
